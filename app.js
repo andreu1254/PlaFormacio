@@ -23,10 +23,12 @@ function show(html,dark=false){
 function home(){
  s=null;key='';saved=false;
  admin=false;
- show('<div><div class="kicker">Pla de Formació '+year+'</div><h1>Què necessita<br><em>el teu equip?</em></h1><p>Quins reptes teniu i què us cal aprendre per afrontar-los?</p>'+primary('profiles','Tria un perfil')+'</div><div class="screen"><video playsinline controls preload="auto" src="presentacio.mp4" aria-label="Presentació del pla"></video><button hidden class="sound" data-a="sound">Activa el so</button></div>',true);
+ show('<div><div class="kicker">Pla de Formació '+year+'</div><h1>Què necessita<br><em>el teu equip?</em></h1><p>Quins reptes teniu i què us cal aprendre per afrontar-los?</p>'+primary('profiles','Tria un perfil')+'</div><div class="screen"><video playsinline controls preload="auto" src="presentacio.mp4" aria-label="Presentació del pla"></video><button hidden class="sound" data-a="sound">▶ Reprodueix amb so</button></div>',true);
  const v=$('video'),sound=$('.sound');
- v.onvolumechange=()=>sound.hidden=!v.muted;
- v.play().catch(async()=>{if(!v.isConnected)return;v.muted=true;sound.hidden=false;try{await v.play()}catch{sound.textContent='Reprodueix'}})
+ v.muted=false;
+ v.onplaying=()=>{sound.hidden=true};
+ v.play().catch(()=>{if(v.isConnected && v.paused)sound.hidden=false});
+
 
 }
 function popup(t,body){inside.innerHTML='<h2 id="dt">'+t+'</h2>'+body;if(!modal.open)modal.showModal()}
@@ -95,7 +97,13 @@ document.addEventListener('click',async e=>{
  switch(a){
  case 'close':return;
  case 'home':return home();
-case 'sound':$('video').muted=false;b.hidden=true;return $('video').play();
+case 'sound':{
+ const video=$('video');
+ video.muted=false;
+ if(video.volume===0)video.volume=1;
+ try{await video.play()}catch{b.textContent='Torna-ho a provar'}
+ return;
+}
 case 'help':return popup('Com funciona?','<p>Tria un perfil i afegeix una fitxa per cada repte. Pots desar un esborrany i continuar més tard.</p><p>Quan acabis, finalitza la participació, encara que no hagis detectat necessitats.</p><p>'+warn+'</p>'+btn('close','Entesos'));
  case 'profiles':return choose();
  case 'denied':return popup('Accés denegat','<p>Aquest espai està reservat als comandaments i al personal autoritzat de Persones.</p>'+btn('close','Torna'));
