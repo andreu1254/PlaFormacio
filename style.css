@@ -112,3 +112,12 @@ details{margin-bottom:16px;color:var(--muted)}
 header{padding:0 4%;justify-content:space-between}main,footer{width:92%}.panel{padding:24px 16px}.box{padding:16px}.box span{min-width:140px}.panel .between{flex-wrap:wrap}.actions{gap:8px}.primary{padding:12px 16px}.badge{display:block!important}header .row{gap:8px}header .plain{font-size:14px}.brand img{width:clamp(104px,36vw,152px)}.kicker{font-size:11px;letter-spacing:.08em}.kicker:before{width:16px}header{gap:4px}
 }
 #toast{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#103145;color:white;border-radius:24px;padding:12px 24px;pointer-events:none;z-index:5;text-align:center}
+.intro header [data-a=help],.login header [data-a=help]{display:none}
+.intro .brand{pointer-events:none}
+.login .hero{grid-template-columns:55% 40%;gap:5%}
+.login .art{margin:auto;justify-self:center}
+.access{width:min(100%,560px)}
+.access label{display:block;color:#dbf4ef;margin:32px 0 8px}
+.access select{width:100%;height:56px;padding:0 16px;color:#103246;border:0;border-radius:12px}
+.access .primary{margin-top:16px;width:100%;border-radius:12px;padding:16px;gap:12px}
+@media(max-width:850px){.login .art{width:min(48vw,25vh)}.access label{text-align:left;margin-top:24px}.intro .hero{gap:16px}.intro main{padding-top:16px}.intro .hero h1{font-size:clamp(28px,7vw,46px)}}

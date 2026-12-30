@@ -16,11 +16,6 @@ function persist(){
  try{localStorage.setItem('fsh-config-v2',JSON.stringify(db));return true}
  catch{popup('No s’ha pogut desar','Permet l’emmagatzematge al navegador.');return false}
 }
-function choose(){
- s=null;key='';admin=false;
- show(heading('Tria un perfil')+people.map((p,i)=>p.off||p.owner?'':'<div class="box between"><span><strong>'+esc(p.nom)+'</strong><br>'+esc(p.units.join(' · '))+'</span>'+btn('user:'+i,'Entra →')+'</div>').join('')+
- '<div class="box between"><strong>Administrador</strong>'+btn('admin','Gestiona →')+'</div><div class="box between"><strong>Treballador</strong>'+btn('denied','Entra →')+'</div>'+btn('home','← Portada'))
-}
 function readPerson(i){
  key=profileKey(i);let p=people[i],d=drafts.read();
  return d?{...d,nom:p.nom,units:p.units}:{...fresh(),...p,page:'list'}

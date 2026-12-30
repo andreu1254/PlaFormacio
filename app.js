@@ -21,10 +21,33 @@ function show(html,dark=false){
  let h=$('h1');h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0);statusText()
 }
 function home(){
+ s=null;admin=false;saved=false;key='';
+ $('#toast')?.remove();
+ document.body.classList.remove('intro');
+ document.querySelector('.brand').disabled=false;
+ document.body.classList.add('login');
+ show('<div class="access"><div class="kicker">Departament de Persones</div><h1>Pla de Formació<br><em>'+year+'</em></h1><label for="profile">Perfil de prova</label><select id="profile">'+people.map((p,i)=>p.off||p.owner?'':'<option value="'+i+'">'+esc(p.nom)+' · '+esc(p.units.join(' / '))+'</option>').join('')+'<option value="admin">Administrador</option><option value="denied">Treballador</option></select>'+primary('signin','Simula l’accés amb Microsoft 365')+'</div><img class="art" src="equip.png" alt="">',true)
+}
+function intro(profile){
+ document.body.classList.remove('login');
+ document.body.classList.add('intro');
+ document.querySelector('.brand').disabled=true;
+
  s=null;key='';saved=false;
  admin=false;
- show('<div><div class="kicker">Pla de Formació '+year+'</div><h1>Què necessita<br><em>el teu equip?</em></h1><p>Quins reptes teniu i què us cal aprendre per afrontar-los?</p>'+primary('profiles','Tria un perfil')+'</div><div class="screen"><video playsinline controls preload="auto" src="presentacio.mp4" aria-label="Presentació del pla"></video><button hidden class="sound" data-a="sound">▶ Reprodueix amb so</button></div>',true);
+ show('<div><div class="kicker">Pla de Formació '+year+'</div><h1>Què necessita<br><em>el teu equip?</em></h1><p>Quins reptes teniu i què us cal aprendre per afrontar-los?</p>'+btn('skipVideo','Salta el vídeo '+arrow,'primary')+'</div><div class="screen"><video playsinline controls preload="auto" src="presentacio.mp4" aria-label="Presentació del pla"></video><button hidden class="sound" data-a="sound">▶ Reprodueix amb so</button></div>',true);
  const v=$('video'),sound=$('.sound');
+ let finished=false;
+ function finish(){
+  if(finished||!v.isConnected)return;
+  finished=true;v.pause();v.onended=null;
+  document.body.classList.remove('intro');
+ document.querySelector('.brand').disabled=false;
+  if(profile==='admin')dashboard();else enter(Number(profile),false)
+ }
+ v.onended=finish;
+ $('[data-a="skipVideo"]').onclick=finish;
+ v.onerror=()=>{sound.hidden=false;sound.textContent='Vídeo no disponible';sound.disabled=true};
  v.muted=false;
  v.onplaying=()=>{sound.hidden=true};
  v.play().catch(()=>{if(v.isConnected && v.paused)sound.hidden=false});
@@ -45,7 +68,7 @@ function list(){
 
  if(s.done)return show(heading('Participació finalitzada','Gràcies per la teva aportació.')+
  '<b>'+esc(s.nom)+'</b>'+(s.needs.length?s.needs.map(n=>'<div class="item">'+esc(n.situacio)+'</div>').join(''):'<p>Sense necessitats detectades.</p>')+
- '<div class="actions">'+btn('profiles','Canvia de perfil')+(admin?primary('reopen','Reobre i edita'):'')+'</div>');
+ '<div class="actions">'+btn('profiles','Canvia de perfil')+primary('reopen','Reobre i edita')+'</div>');
 
  show(heading('Les teves necessitats',s.needs.length?'Revisa les fitxes abans de finalitzar.':'Registra una fitxa per cada repte.')+
  '<div class="between item"><span><b>'+esc(s.nom)+'</b><br>'+esc(s.units.join(' · '))+'</span>'+btn('profiles','Canvia de perfil')+'</div>'+
@@ -105,7 +128,11 @@ case 'sound':{
  return;
 }
 case 'help':return popup('Com funciona?','<p>Tria un perfil i afegeix una fitxa per cada repte. Pots desar un esborrany i continuar més tard.</p><p>Quan acabis, finalitza la participació, encara que no hagis detectat necessitats.</p><p>'+warn+'</p>'+btn('close','Entesos'));
- case 'profiles':return choose();
+ case 'profiles':return home();
+ case 'signin':{
+ const profile=$('#profile').value;
+ if(profile!=='denied')return intro(profile);
+ }
  case 'denied':return popup('Accés denegat','<p>Aquest espai està reservat als comandaments i al personal autoritzat de Persones.</p>'+btn('close','Torna'));
 case 'admin':return dashboard();
  case 'manage':return enter(j,true);
@@ -115,9 +142,9 @@ case 'admin':return dashboard();
  case 'clearPerson':key=profileKey(j);if(drafts.clear())dashboard();else popup('Error','No s’ha pogut reiniciar.');return;
 
 
-case 'user':return enter(j,false);
+
  case 'list':return go('list');
- case 'reopen':if(!admin)return;s.finished=null;s.done=false;return go('list');
+ case 'reopen':s.finished=null;s.done=false;return go('list');
  case 'add':s.i=0;s.jump=false;s.work={id:uid(),units:s.units.length===1?[...s.units]:[]};return move(s.units.length===1?0:-1);
  case 'edit':s.i=0;s.work=structuredClone(s.needs[j]);s.jump=false;return go('review');
  case 'delete':return confirmBox('Vols eliminar la necessitat '+(j+1)+'?','La resta de fitxes es conservaran.','remove:'+j,'Elimina');
