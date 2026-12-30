@@ -1,4 +1,4 @@
-const year=2027;
+let year=2027;
 const services=['Hospitalització','Urgències','Consultes externes','Administració','Serveis generals','Atenció intermèdia'];
 // Camp, títol curt, pregunta, orientació, tipus
 const questions=[
